@@ -1237,6 +1237,45 @@ func TestMaintainOrderingIndented(t *testing.T) {
 	}
 }
 
+func TestDuplicateKeys(t *testing.T) {
+	cases := []struct {
+		doc      string
+		patch    string
+		expected string
+	}{
+		{
+			`{"a":1,"a":2}`,
+			`[{"op": "remove", "path": "/a"}]`,
+			`{}`,
+		},
+		{
+			`{"o":{"a":1,"a":2}}`,
+			`[{"op": "remove", "path": "/o/a"}]`,
+			`{"o":{}}`,
+		},
+		{
+			`{"z":"1","a":2,"z":"3"}`,
+			`[{"op": "add", "path": "/foo", "value": "bar"}]`,
+			`{"z":"3","a":2,"foo":"bar"}`,
+		},
+		{
+			`{"a":{"b":1,"b":2}}`,
+			`[{"op": "test", "path": "/a", "value": {"b":2}}]`,
+			`{"a":{"b":2}}`,
+		},
+	}
+	for i, c := range cases {
+		t.Run(fmt.Sprintf("case %d", i), func(t *testing.T) {
+			res, err := applyPatch(c.doc, c.patch)
+			if err != nil {
+				t.Errorf("unexpected error: %+v", err)
+			} else if res != c.expected {
+				t.Errorf("expected:\n%s\ngot:\n%s", c.expected, res)
+			}
+		})
+	}
+}
+
 // This is a compile time check that encoding/json's RawMessage can be used in Operation
 func init() {
 	msg := json.RawMessage([]byte(`1`))

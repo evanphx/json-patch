@@ -200,6 +200,25 @@ func (n *partialDoc) UnmarshalJSON(data []byte) error {
 		return err
 	}
 
+	// A member name that appears more than once collapses into a single
+	// entry in obj but is reported once per occurrence in keys. Keep only
+	// the first occurrence so that keys and obj describe the same object.
+	if len(keys) != len(n.obj) {
+		unique := make([]string, 0, len(n.obj))
+		seen := make(map[string]struct{}, len(n.obj))
+
+		for _, k := range keys {
+			if _, ok := seen[k]; ok {
+				continue
+			}
+
+			seen[k] = struct{}{}
+			unique = append(unique, k)
+		}
+
+		keys = unique
+	}
+
 	n.keys = keys
 
 	return nil
