@@ -244,6 +244,27 @@ var Cases = []Case{
 		true,
 	},
 	{
+		`{}`,
+		`[ { "op": "add", "path": "/with~1slash/nested", "value": "bar" } ]`,
+		`{ "with/slash": { "nested": "bar" } }`,
+		false,
+		true,
+	},
+	{
+		`{}`,
+		`[ { "op": "add", "path": "/with~0tilde/0", "value": "bar" } ]`,
+		`{ "with~tilde": ["bar"] }`,
+		false,
+		true,
+	},
+	{
+		`{ "a/b": { "keep": 1 } }`,
+		`[ { "op": "add", "path": "/a~1b/~01/child", "value": 2 } ]`,
+		`{ "a/b": { "keep": 1, "~1": { "child": 2 } } }`,
+		false,
+		true,
+	},
+	{
 		`{ "foo": "bar", "qux": { "baz": 1, "bar": null } }`,
 		`[ { "op": "remove", "path": "/qux/bar" } ]`,
 		`{ "foo": "bar", "qux": { "baz": 1 } }`,
