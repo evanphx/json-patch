@@ -844,7 +844,8 @@ func ensurePathExists(pd *container, path string, options *ApplyOptions) error {
 			return nil
 		}
 
-		target, ok := doc.get(decodePatchKey(part), options)
+		part = decodePatchKey(part)
+		target, ok := doc.get(part, options)
 
 		if target == nil || ok != nil {
 
