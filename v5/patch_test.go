@@ -1245,3 +1245,28 @@ func init() {
 		"foo": &msg,
 	}
 }
+
+func TestEqualTopLevelNull(t *testing.T) {
+	if !Equal([]byte(`null`), []byte(`null`)) {
+		t.Errorf("Equal(null, null) = false, want true")
+	}
+	if Equal([]byte(`[]`), []byte(`null`)) {
+		t.Errorf("Equal([], null) = true, want false")
+	}
+	if Equal([]byte(`null`), []byte(`[]`)) {
+		t.Errorf("Equal(null, []) = true, want false")
+	}
+	if Equal([]byte(`[1]`), []byte(`null`)) {
+		t.Errorf("Equal([1], null) = true, want false")
+	}
+}
+
+func TestRootTestOpNullValue(t *testing.T) {
+	patch, err := DecodePatch([]byte(`[{"op":"test","path":"","value":null}]`))
+	if err != nil {
+		t.Fatalf("DecodePatch: %v", err)
+	}
+	if _, err := patch.Apply([]byte(`[]`)); err == nil {
+		t.Errorf("root test [] vs null: expected error, got nil")
+	}
+}

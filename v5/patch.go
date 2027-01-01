@@ -278,6 +278,10 @@ func (n *lazyNode) intoAry() (*partialArray, error) {
 		return nil, err
 	}
 
+	if n.ary == nil {
+		return nil, ErrInvalid
+	}
+
 	n.which = eAry
 	return n.ary, nil
 }
@@ -415,6 +419,13 @@ func (n *lazyNode) equal(o *lazyNode) bool {
 
 	if o.which != eAry && !o.tryAry() {
 		return false
+	}
+
+	// A JSON null unmarshals into a nil *partialArray without error
+	// (tryAry reports success), so a nil ary here means "null", not
+	// an empty array. Two nulls are equal; null vs any array is not.
+	if n.ary == nil || o.ary == nil {
+		return n.ary == nil && o.ary == nil
 	}
 
 	if len(n.ary.nodes) != len(o.ary.nodes) {
